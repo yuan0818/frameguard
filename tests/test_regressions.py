@@ -93,6 +93,7 @@ def test_detector_config_is_built_from_the_detectors_section(tmp_path):
 def test_cli_honors_detector_config_and_runs_advanced_on_images(tmp_path):
     cfg = get_default_config().to_dict()
     cfg["detectors"]["blur"]["enabled"] = False
+    cfg["detectors"]["camera"] = {"enabled": True}
     torch.save({"model_state_dict": ImageQualityCNN().state_dict(), "config": cfg}, tmp_path / "model.pth")
     Image.fromarray(np.full((64, 80, 3), 120, dtype=np.uint8)).save(tmp_path / "sample.png")
 
@@ -106,6 +107,7 @@ def test_cli_honors_detector_config_and_runs_advanced_on_images(tmp_path):
     out = json.loads((tmp_path / "out.json").read_text(encoding="utf-8"))
     assert out["cv_analysis"]["blur"] is None
     assert out["cv_analysis"]["exposure"] is not None
+    assert out["cv_analysis"]["camera_analysis"]["results"]["noise"]["verdict"] == "inconclusive"
     assert out["advanced_analysis"]["crash"] is not None
     assert out["advanced_analysis"]["still_frames"] is None
 

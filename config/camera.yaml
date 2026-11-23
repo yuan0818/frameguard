@@ -1,0 +1,17 @@
+# Independent Camera diagnostics; no CNN checkpoint required.
+# Defaults are experimental starting points, NOT product acceptance limits.
+uniform_field: false
+# roi: [0, 0, 1920, 1080]  # pixel coordinates after EXIF orientation
+
+detectors:
+  noise:
+    sigma_threshold: 6.0  # 8-bit RGB code values, per approximately 64px tile
+  color_uniformity:
+    delta_ab_threshold: 6.0  # Lab chroma distance from field median, not Delta-E 2000
+    purple_a_threshold: 6.0
+    purple_b_threshold: 3.0
+  vignetting:
+    falloff_threshold: 0.20  # encoded-luminance corner drop relative to center
+    max_corner_spread: 0.15
+  stripes:
+    amplitude_threshold: 0.08  # peak-to-peak scale relative to median luminance

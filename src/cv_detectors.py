@@ -56,6 +56,7 @@ class CVAnalysisResult:
     truncation: Optional[DetectorResult] = None
     blank_region: Optional[DetectorResult] = None
     overall_quality_score: float = 1.0
+    camera_analysis: Optional[dict] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """转换为可序列化字典"""
@@ -65,6 +66,7 @@ class CVAnalysisResult:
             "truncation": self.truncation.to_dict() if self.truncation else None,
             "blank_region": self.blank_region.to_dict() if self.blank_region else None,
             "overall_quality_score": self.overall_quality_score,
+            "camera_analysis": self.camera_analysis,
         }
 
 
@@ -470,6 +472,15 @@ def analyze_cv_quality(
             max_area_ratio=blank_cfg.get("max_area_ratio", 0.40),
             std_threshold=blank_cfg.get("color_std_threshold", 10),
         )
+
+    # Camera diagnostics are explicitly opt-in and do not affect the legacy UI score.
+    camera_cfg = dict((config or {}).get("camera", {}))
+    camera_enabled = camera_cfg.pop("enabled", False)
+    if not isinstance(camera_enabled, bool):
+        raise ValueError("camera.enabled must be a boolean")
+    if camera_enabled:
+        from .camera_detectors import analyze_camera_quality
+        result.camera_analysis = analyze_camera_quality(image, camera_cfg)
 
     # --- 5. 综合质量评分 ---
     result.overall_quality_score = _compute_quality_score(result)
